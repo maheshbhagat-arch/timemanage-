@@ -1,17 +1,24 @@
 import {
   BarChart3,
   Bell,
+  BookMarked,
+  BookOpen,
   Calendar,
   CalendarClock,
+  CalendarRange,
   Check,
+  Compass,
   FolderKanban,
   History,
+  Inbox,
   LayoutDashboard,
   LogOut,
   MessageSquareText,
   Settings,
   Sun,
   Table2,
+  Target,
+  Timer,
   User as UserIcon,
   X,
 } from 'lucide-react';
@@ -28,23 +35,54 @@ interface WorkspaceSidebarProps {
   unreadNotifications: number;
   todayPending: number;
   tomorrowPending: number;
+  inboxCount: number;
   mobileOpen: boolean;
   onCloseMobile: () => void;
 }
 
-const NAV_ITEMS: Array<{ id: WorkspaceView; label: string; icon: typeof LayoutDashboard }> = [
-  { id: 'home', label: 'Home Dashboard', icon: LayoutDashboard },
-  { id: 'sheet', label: 'Daily Task Sheet', icon: Table2 },
-  { id: 'today', label: 'Today', icon: Sun },
-  { id: 'tomorrow', label: 'Tomorrow', icon: CalendarClock },
-  { id: 'calendar', label: 'Calendar', icon: Calendar },
-  { id: 'lists', label: 'All Task Lists', icon: FolderKanban },
-  { id: 'history', label: 'Task History', icon: History },
-  { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-  { id: 'ai', label: 'AI Motivation', icon: MessageSquareText },
-  { id: 'notifications', label: 'Notifications', icon: Bell },
-  { id: 'settings', label: 'Settings', icon: Settings },
-  { id: 'profile', label: 'Profile', icon: UserIcon },
+const NAV_GROUPS: Array<{
+  label: string;
+  items: Array<{ id: WorkspaceView; label: string; icon: typeof LayoutDashboard }>;
+}> = [
+  {
+    label: 'Core',
+    items: [
+      { id: 'home', label: 'Home Dashboard', icon: LayoutDashboard },
+      { id: 'sheet', label: 'Daily Task Sheet', icon: Table2 },
+      { id: 'today', label: 'Today', icon: Sun },
+      { id: 'tomorrow', label: 'Tomorrow', icon: CalendarClock },
+    ],
+  },
+  {
+    label: 'Planning & Focus',
+    items: [
+      { id: 'weekly', label: 'Weekly Planner', icon: CalendarRange },
+      { id: 'calendar', label: 'Calendar', icon: Calendar },
+      { id: 'focus', label: 'Focus Mode', icon: Timer },
+      { id: 'lists', label: 'All Task Lists', icon: FolderKanban },
+      { id: 'inbox', label: 'Inbox', icon: Inbox },
+    ],
+  },
+  {
+    label: 'Life OS',
+    items: [
+      { id: 'goals', label: 'Goals', icon: Target },
+      { id: 'journal', label: 'Daily Journal', icon: BookOpen },
+      { id: 'notes', label: 'Knowledge Vault', icon: BookMarked },
+      { id: 'journey', label: 'My Journey', icon: Compass },
+      { id: 'history', label: 'Task History', icon: History },
+      { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+    ],
+  },
+  {
+    label: 'Assistant & System',
+    items: [
+      { id: 'ai', label: 'AI Agent', icon: MessageSquareText },
+      { id: 'notifications', label: 'Notifications', icon: Bell },
+      { id: 'settings', label: 'Settings', icon: Settings },
+      { id: 'profile', label: 'Profile', icon: UserIcon },
+    ],
+  },
 ];
 
 export function WorkspaceSidebar({
@@ -55,12 +93,14 @@ export function WorkspaceSidebar({
   unreadNotifications,
   todayPending,
   tomorrowPending,
+  inboxCount,
   mobileOpen,
   onCloseMobile,
 }: WorkspaceSidebarProps) {
   const getCount = (id: WorkspaceView): number | null => {
     if (id === 'today' && todayPending > 0) return todayPending;
     if (id === 'tomorrow' && tomorrowPending > 0) return tomorrowPending;
+    if (id === 'inbox' && inboxCount > 0) return inboxCount;
     if (id === 'notifications' && unreadNotifications > 0) return unreadNotifications;
     return null;
   };
@@ -93,42 +133,49 @@ export function WorkspaceSidebar({
         </button>
       </div>
 
-      <nav aria-label="Workspace navigation" className="flex-1 overflow-y-auto px-3 py-3 space-y-0.5">
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const active = activeView === item.id;
-          const count = getCount(item.id);
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                onNavigate(item.id);
-                onCloseMobile();
-              }}
-              aria-current={active ? 'page' : undefined}
-              className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                active
-                  ? 'bg-[#EFF6FF] dark:bg-[#1E3A8A]/35 text-[#1D4ED8] dark:text-[#93C5FD]'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-100'
-              }`}
-            >
-              <span className="flex items-center gap-2.5 min-w-0">
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
-              </span>
-              {count !== null && (
-                <span
-                  className={`text-xs tabular-nums ${
-                    active ? 'font-semibold text-[#1D4ED8] dark:text-[#93C5FD]' : 'text-slate-400'
+      <nav aria-label="Workspace navigation" className="flex-1 overflow-y-auto px-3 py-3 space-y-4">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.label} className="space-y-0.5">
+            <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              {group.label}
+            </p>
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              const active = activeView === item.id;
+              const count = getCount(item.id);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    onNavigate(item.id);
+                    onCloseMobile();
+                  }}
+                  aria-current={active ? 'page' : undefined}
+                  className={`w-full flex items-center justify-between gap-2.5 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'bg-[#EFF6FF] dark:bg-[#1E3A8A]/35 text-[#1D4ED8] dark:text-[#93C5FD]'
+                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-100'
                   }`}
                 >
-                  {count}
-                </span>
-              )}
-            </button>
-          );
-        })}
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {count !== null && (
+                    <span
+                      className={`text-xs tabular-nums ${
+                        active ? 'font-semibold text-[#1D4ED8] dark:text-[#93C5FD]' : 'text-slate-400'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        ))}
 
         <div className="my-2 border-t border-slate-100 dark:border-slate-800" />
         <button

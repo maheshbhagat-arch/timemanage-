@@ -10,21 +10,63 @@ export type TableDensity = 'dense' | 'normal' | 'relaxed';
 export type TableLayout = 'grid' | 'clean' | 'striped';
 export type GraphStyle = 'donut' | 'bar' | 'ring';
 export type ColorTheme = 'blue' | 'slate' | 'emerald' | 'indigo' | 'teal';
-export type MotivationStyle = 'hinglish_coach' | 'encouraging' | 'direct';
+export type MotivationStyle =
+  | 'hinglish_coach'
+  | 'strict_discipline'
+  | 'encouraging'
+  | 'direct';
+
+export type SubtaskCompletionRule = 'manual' | 'require_subtasks' | 'auto_complete';
+
+export type PendingReason =
+  | 'time_unavailable'
+  | 'difficult'
+  | 'forgot'
+  | 'priority_changed'
+  | 'waiting'
+  | 'postponed'
+  | 'other';
+
+export const PENDING_REASON_OPTIONS: Array<{ id: PendingReason; label: string }> = [
+  { id: 'time_unavailable', label: 'Time nahi mila' },
+  { id: 'difficult', label: 'Task difficult tha' },
+  { id: 'priority_changed', label: 'Priority change hui' },
+  { id: 'forgot', label: 'Bhool gaya' },
+  { id: 'postponed', label: 'Postpone kiya' },
+  { id: 'waiting', label: 'Waiting for something' },
+  { id: 'other', label: 'Koi other reason' },
+];
+
+export type GoalHorizon = 'daily' | 'weekly' | 'monthly' | 'yearly' | 'long_term';
+export type GoalStatus = 'active' | 'completed' | 'paused';
+export type NoteCategory = 'quick' | 'idea' | 'study' | 'project' | 'link' | 'reference';
 
 export type WorkspaceView =
   | 'home'
   | 'sheet'
   | 'today'
   | 'tomorrow'
+  | 'weekly'
   | 'calendar'
   | 'lists'
+  | 'inbox'
+  | 'goals'
+  | 'journal'
+  | 'focus'
+  | 'journey'
+  | 'notes'
   | 'history'
   | 'analytics'
   | 'ai'
   | 'notifications'
   | 'settings'
   | 'profile';
+
+export interface SubtaskItem {
+  id: string;
+  title: string;
+  note?: string;
+}
 
 export interface ListDisplaySettings {
   showSerialNumber: boolean;
@@ -73,6 +115,11 @@ export interface TaskTemplate {
   reminderTime: string; // HH:mm or ''
   notificationEnabled: boolean;
   reminderLeadMinutes: number;
+  estimatedMinutes?: number;
+  subtasks?: SubtaskItem[];
+  subtaskRule?: SubtaskCompletionRule;
+  goalId?: string;
+  isInbox?: boolean;
   sortOrder: number;
   isArchived: boolean;
   isDeleted: boolean;
@@ -90,6 +137,11 @@ export interface TaskOccurrence {
   status: OccurrenceStatus;
   completedAt: Date | null;
   completionNote: string;
+  completedSubtaskIds?: string[];
+  pendingReason?: PendingReason;
+  pendingReasonNote?: string;
+  aiMotivation?: string;
+  completionEventId?: string;
   createdAt: Date | null;
   updatedAt: Date | null;
 }
@@ -101,6 +153,102 @@ export interface DailySheetRow {
   status: OccurrenceStatus;
   isOverdue: boolean;
   isHistoricalOrphan: boolean;
+}
+
+export interface JournalEntry {
+  localDate: string; // YYYY-MM-DD
+  userId: string;
+  achieved: string;
+  pendingSummary: string;
+  pendingReasons: PendingReason[];
+  tomorrowFocus: string;
+  aiSummary?: string;
+  energy?: number; // 1-5
+  focus?: number; // 1-5
+  sleepQuality?: string;
+  mood?: string;
+  dayRating?: number; // 1-5
+  stepCompleted: number; // 0..3
+  createdAt: Date | null;
+  updatedAt: Date | null;
+}
+
+export interface GoalMilestone {
+  id: string;
+  title: string;
+  done: boolean;
+}
+
+export interface PersonalGoal {
+  goalId: string;
+  userId: string;
+  title: string;
+  description: string;
+  horizon: GoalHorizon;
+  category: string;
+  priority: TaskPriority;
+  startDate: string;
+  targetDate: string;
+  status: GoalStatus;
+  progressPercent: number;
+  milestones: GoalMilestone[];
+  notes: string;
+  createdAt: Date | null;
+  updatedAt: Date | null;
+}
+
+export interface FocusSession {
+  sessionId: string;
+  userId: string;
+  taskId?: string;
+  listId?: string;
+  taskTitle: string;
+  localDate: string; // YYYY-MM-DD
+  mode: 'focus' | 'break';
+  plannedMinutes: number;
+  actualMinutes: number;
+  completed: boolean;
+  startedAt: string; // ISO string
+  endedAt: string; // ISO string
+}
+
+export interface VaultNote {
+  noteId: string;
+  userId: string;
+  title: string;
+  content: string;
+  category: NoteCategory;
+  url?: string;
+  linkedTaskId?: string;
+  linkedGoalId?: string;
+  createdAt: Date | null;
+  updatedAt: Date | null;
+}
+
+export interface AgentActionLog {
+  actionId: string;
+  userId: string;
+  toolName: string;
+  summary: string;
+  status: 'executed' | 'cancelled' | 'failed';
+  createdAt: string; // ISO string
+}
+
+export interface ProposedAgentAction {
+  id: string;
+  tool:
+    | 'createTask'
+    | 'completeTask'
+    | 'reopenTask'
+    | 'moveTaskToDate'
+    | 'addSubtask'
+    | 'createTaskList'
+    | 'createGoal'
+    | 'createNote'
+    | 'deleteTask';
+  args: Record<string, unknown>;
+  requiresConfirmation: boolean;
+  summary: string;
 }
 
 export interface NotificationEntry {
@@ -124,6 +272,8 @@ export interface ReminderSettings {
   morningTime: string; // HH:mm
   eveningEnabled: boolean;
   eveningTime: string; // HH:mm
+  journalReminderTime: string; // HH:mm
+  dailyCapacityMinutes: number;
   quietHoursEnabled: boolean;
   quietStart: string; // HH:mm
   quietEnd: string; // HH:mm
@@ -132,6 +282,9 @@ export interface ReminderSettings {
 export interface AiPreferences {
   enabled: boolean;
   motivationStyle: MotivationStyle;
+  greetingPopupEnabled: boolean;
+  completionBoostEnabled: boolean;
+  memoryEnabled: boolean;
 }
 
 export interface AiDailyCache {
@@ -162,6 +315,8 @@ export const DEFAULT_REMINDER_SETTINGS: ReminderSettings = {
   morningTime: '07:00',
   eveningEnabled: true,
   eveningTime: '21:00',
+  journalReminderTime: '21:00',
+  dailyCapacityMinutes: 480,
   quietHoursEnabled: true,
   quietStart: '22:30',
   quietEnd: '06:00',
@@ -170,6 +325,9 @@ export const DEFAULT_REMINDER_SETTINGS: ReminderSettings = {
 export const DEFAULT_AI_PREFERENCES: AiPreferences = {
   enabled: true,
   motivationStyle: 'hinglish_coach',
+  greetingPopupEnabled: true,
+  completionBoostEnabled: true,
+  memoryEnabled: true,
 };
 
 export const TASK_COLOR_OPTIONS = [

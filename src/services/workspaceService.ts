@@ -127,6 +127,14 @@ function mapTaskTemplateDoc(id: string, d: DocumentData): TaskTemplate {
     notificationEnabled: typeof d.notificationEnabled === 'boolean' ? d.notificationEnabled : true,
     reminderLeadMinutes: typeof d.reminderLeadMinutes === 'number' ? d.reminderLeadMinutes : 10,
     sortOrder: typeof d.sortOrder === 'number' ? d.sortOrder : 0,
+    estimatedMinutes: typeof d.estimatedMinutes === 'number' ? d.estimatedMinutes : undefined,
+    subtasks: Array.isArray(d.subtasks) ? d.subtasks : [],
+    subtaskRule:
+      d.subtaskRule === 'require_subtasks' || d.subtaskRule === 'auto_complete'
+        ? d.subtaskRule
+        : 'manual',
+    goalId: typeof d.goalId === 'string' ? d.goalId : undefined,
+    isInbox: Boolean(d.isInbox),
     isArchived: Boolean(d.isArchived),
     isDeleted: Boolean(d.isDeleted),
     deletedAt: toDateOrNull(d.deletedAt),
@@ -145,6 +153,13 @@ function mapOccurrenceDoc(id: string, d: DocumentData): TaskOccurrence {
     status: d.status === 'completed' || d.status === 'skipped' ? d.status : 'pending',
     completedAt: toDateOrNull(d.completedAt),
     completionNote: String(d.completionNote ?? ''),
+    completedSubtaskIds: Array.isArray(d.completedSubtaskIds)
+      ? d.completedSubtaskIds.filter((x): x is string => typeof x === 'string')
+      : [],
+    pendingReason: typeof d.pendingReason === 'string' ? (d.pendingReason as TaskOccurrence['pendingReason']) : undefined,
+    pendingReasonNote: typeof d.pendingReasonNote === 'string' ? d.pendingReasonNote : undefined,
+    aiMotivation: typeof d.aiMotivation === 'string' ? d.aiMotivation : undefined,
+    completionEventId: typeof d.completionEventId === 'string' ? d.completionEventId : undefined,
     createdAt: toDateOrNull(d.createdAt),
     updatedAt: toDateOrNull(d.updatedAt),
   };
@@ -376,6 +391,13 @@ export async function createTaskTemplate(
       notificationEnabled: Boolean(input.notificationEnabled),
       reminderLeadMinutes: Math.max(0, Math.min(1440, Math.floor(input.reminderLeadMinutes || 0))),
       sortOrder: input.sortOrder,
+      ...(input.estimatedMinutes !== undefined
+        ? { estimatedMinutes: Math.max(5, Math.min(600, Math.round(input.estimatedMinutes))) }
+        : {}),
+      ...(input.subtasks ? { subtasks: input.subtasks.slice(0, 40) } : {}),
+      ...(input.subtaskRule ? { subtaskRule: input.subtaskRule } : {}),
+      ...(input.goalId ? { goalId: input.goalId } : {}),
+      ...(input.isInbox !== undefined ? { isInbox: input.isInbox } : {}),
       isArchived: false,
       isDeleted: false,
       deletedAt: null,
@@ -418,6 +440,12 @@ export async function updateTaskTemplate(
     if (updates.reminderLeadMinutes !== undefined)
       payload.reminderLeadMinutes = Math.max(0, Math.min(1440, Math.floor(updates.reminderLeadMinutes)));
     if (updates.sortOrder !== undefined) payload.sortOrder = updates.sortOrder;
+    if (updates.estimatedMinutes !== undefined)
+      payload.estimatedMinutes = Math.max(5, Math.min(600, Math.round(updates.estimatedMinutes)));
+    if (updates.subtasks !== undefined) payload.subtasks = updates.subtasks.slice(0, 40);
+    if (updates.subtaskRule !== undefined) payload.subtaskRule = updates.subtaskRule;
+    if (updates.goalId !== undefined) payload.goalId = updates.goalId;
+    if (updates.isInbox !== undefined) payload.isInbox = updates.isInbox;
     if (updates.isArchived !== undefined) payload.isArchived = updates.isArchived;
     if (updates.isDeleted !== undefined) {
       payload.isDeleted = updates.isDeleted;
@@ -498,7 +526,14 @@ export async function setOccurrenceStatus(
   taskId: string,
   scheduledDate: string,
   status: OccurrenceStatus,
-  completionNote?: string
+  completionNote?: string,
+  extra?: {
+    completedSubtaskIds?: string[];
+    pendingReason?: TaskOccurrence['pendingReason'];
+    pendingReasonNote?: string;
+    aiMotivation?: string;
+    completionEventId?: string;
+  }
 ): Promise<string> {
   const occurrenceId = getDeterministicOccurrenceId(taskId, scheduledDate);
   const path = `users/${uid}/lists/${listId}/occurrences/${occurrenceId}`;
@@ -507,7 +542,7 @@ export async function setOccurrenceStatus(
     const snap = await getDoc(ref);
     if (snap.exists()) {
       const existingData = snap.data();
-      await updateDoc(ref, {
+      const patch: Record<string, unknown> = {
         status,
         completedAt: status === 'completed' ? serverTimestamp() : null,
         completionNote:
@@ -515,9 +550,15 @@ export async function setOccurrenceStatus(
             ? completionNote.slice(0, 500)
             : String(existingData.completionNote ?? '').slice(0, 500),
         updatedAt: serverTimestamp(),
-      });
+      };
+      if (extra?.completedSubtaskIds !== undefined) patch.completedSubtaskIds = extra.completedSubtaskIds.slice(0, 40);
+      if (extra?.pendingReason !== undefined) patch.pendingReason = extra.pendingReason;
+      if (extra?.pendingReasonNote !== undefined) patch.pendingReasonNote = extra.pendingReasonNote.slice(0, 400);
+      if (extra?.aiMotivation !== undefined) patch.aiMotivation = extra.aiMotivation.slice(0, 500);
+      if (extra?.completionEventId !== undefined) patch.completionEventId = extra.completionEventId.slice(0, 80);
+      await updateDoc(ref, patch);
     } else {
-      await setDoc(ref, {
+      const payload: Record<string, unknown> = {
         occurrenceId,
         taskId,
         listId,
@@ -528,7 +569,13 @@ export async function setOccurrenceStatus(
         completionNote: (completionNote ?? '').slice(0, 500),
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
-      });
+      };
+      if (extra?.completedSubtaskIds !== undefined) payload.completedSubtaskIds = extra.completedSubtaskIds.slice(0, 40);
+      if (extra?.pendingReason !== undefined) payload.pendingReason = extra.pendingReason;
+      if (extra?.pendingReasonNote !== undefined) payload.pendingReasonNote = extra.pendingReasonNote.slice(0, 400);
+      if (extra?.aiMotivation !== undefined) payload.aiMotivation = extra.aiMotivation.slice(0, 500);
+      if (extra?.completionEventId !== undefined) payload.completionEventId = extra.completionEventId.slice(0, 80);
+      await setDoc(ref, payload);
     }
     return occurrenceId;
   } catch (error) {

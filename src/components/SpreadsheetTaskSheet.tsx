@@ -15,13 +15,17 @@ import {
   Settings,
   SkipForward,
   SlidersHorizontal,
+  Sparkles,
   StickyNote,
+  Timer,
 } from 'lucide-react';
 import {
+  PENDING_REASON_OPTIONS,
   TASK_COLOR_OPTIONS,
   type ColorTheme,
   type DailySheetRow,
   type OccurrenceStatus,
+  type PendingReason,
   type TaskList,
   type TaskTemplate,
 } from '../types/workspace';
@@ -60,6 +64,9 @@ interface SpreadsheetTaskSheetProps {
   onReorderRows: (orderedTaskIds: string[]) => Promise<void>;
   onCopyFromDate: (sourceDate: string) => Promise<void>;
   onCarryForwardPending: () => Promise<void>;
+  onStartFocus?: (task: TaskTemplate) => void;
+  onToggleSubtask?: (row: DailySheetRow, subtaskId: string) => Promise<void>;
+  onSavePendingReason?: (row: DailySheetRow, reason: PendingReason | undefined) => Promise<void>;
   onNotify: (type: 'success' | 'error' | 'info', msg: string) => void;
 }
 
@@ -82,6 +89,9 @@ export function SpreadsheetTaskSheet({
   onReorderRows,
   onCopyFromDate,
   onCarryForwardPending,
+  onStartFocus,
+  onToggleSubtask,
+  onSavePendingReason,
   onNotify,
 }: SpreadsheetTaskSheetProps) {
   const ds = activeList.displaySettings;
@@ -96,6 +106,7 @@ export function SpreadsheetTaskSheet({
   const [editingTitle, setEditingTitle] = useState('');
   const [noteRowId, setNoteRowId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
+  const [expandedSubtasksId, setExpandedSubtasksId] = useState<string | null>(null);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
   const [copyDatePicker, setCopyDatePicker] = useState(yesterdayStr);
@@ -474,34 +485,108 @@ export function SpreadsheetTaskSheet({
                                   {row.task.title}
                                 </span>
                               </div>
-                              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 pl-4 truncate">
-                                {describeSchedule(row.task)}
-                                {row.isOverdue ? ' · Overdue' : ''}
-                                {row.isHistoricalOrphan ? ' · Archived history' : ''}
-                                {row.occurrence?.completionNote ? ` · Note: ${row.occurrence.completionNote}` : ''}
-                              </p>
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 pl-4">
+                                <span>
+                                  {describeSchedule(row.task)}
+                                  {row.task.estimatedMinutes ? ` · ${row.task.estimatedMinutes}m` : ''}
+                                  {row.isOverdue ? ' · Overdue' : ''}
+                                  {row.isHistoricalOrphan ? ' · Archived history' : ''}
+                                  {row.occurrence?.completionNote ? ` · Note: ${row.occurrence.completionNote}` : ''}
+                                </span>
+                                {row.task.subtasks && row.task.subtasks.length > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setExpandedSubtasksId((cur) =>
+                                        cur === row.task.taskId ? null : row.task.taskId
+                                      )
+                                    }
+                                    className="font-mono text-[#2563EB] dark:text-[#60A5FA] hover:underline cursor-pointer"
+                                  >
+                                    {(row.occurrence?.completedSubtaskIds ?? []).filter((id) =>
+                                      row.task.subtasks?.some((s) => s.id === id)
+                                    ).length}
+                                    /{row.task.subtasks.length} steps
+                                  </button>
+                                )}
+                              </div>
+                              {isCompleted && row.occurrence?.aiMotivation && (
+                                <p className="mt-1 pl-4 text-[11px] text-[#1D4ED8] dark:text-[#93C5FD] flex items-start gap-1 leading-snug">
+                                  <Sparkles className="w-3 h-3 shrink-0 mt-0.5" />
+                                  <span>{row.occurrence.aiMotivation}</span>
+                                </p>
+                              )}
                             </div>
                           )}
 
+                          {/* Expandable subtasks checklist */}
+                          {expandedSubtasksId === row.task.taskId &&
+                            row.task.subtasks &&
+                            row.task.subtasks.length > 0 && (
+                              <div className="mt-2 pl-4 space-y-1">
+                                {row.task.subtasks.map((st) => {
+                                  const checked = (row.occurrence?.completedSubtaskIds ?? []).includes(st.id);
+                                  return (
+                                    <label
+                                      key={st.id}
+                                      className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer"
+                                    >
+                                      <input
+                                        type="checkbox"
+                                        checked={checked}
+                                        onChange={() => onToggleSubtask?.(row, st.id)}
+                                        className="accent-[#2563EB] w-3.5 h-3.5"
+                                      />
+                                      <span className={checked ? 'line-through text-slate-400' : ''}>
+                                        {st.title}
+                                      </span>
+                                    </label>
+                                  );
+                                })}
+                              </div>
+                            )}
+
                           {noteRowId === row.task.taskId && (
-                            <div className="mt-2 pl-4 flex items-center gap-1.5">
-                              <input
-                                type="text"
-                                placeholder="Add completion note for this date..."
-                                value={noteDraft}
-                                onChange={(e) => setNoteDraft(e.target.value)}
-                                className="flex-1 px-2.5 py-1 rounded-md text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
-                              />
-                              <button
-                                type="button"
-                                onClick={async () => {
-                                  await onSetStatus(row, row.status, noteDraft);
-                                  setNoteRowId(null);
-                                }}
-                                className="px-2.5 py-1 rounded-md text-xs font-medium bg-[#2563EB] text-white cursor-pointer"
-                              >
-                                Save
-                              </button>
+                            <div className="mt-2 pl-4 space-y-2">
+                              <div className="flex items-center gap-1.5">
+                                <input
+                                  type="text"
+                                  placeholder="Add completion note for this date..."
+                                  value={noteDraft}
+                                  onChange={(e) => setNoteDraft(e.target.value)}
+                                  className="flex-1 px-2.5 py-1 rounded-md text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    await onSetStatus(row, row.status, noteDraft);
+                                    setNoteRowId(null);
+                                  }}
+                                  className="px-2.5 py-1 rounded-md text-xs font-medium bg-[#2563EB] text-white cursor-pointer"
+                                >
+                                  Save
+                                </button>
+                              </div>
+                              {!isCompleted && onSavePendingReason && (
+                                <select
+                                  aria-label="Reason task is pending"
+                                  value={row.occurrence?.pendingReason || ''}
+                                  onChange={(e) =>
+                                    onSavePendingReason(
+                                      row,
+                                      (e.target.value || undefined) as PendingReason | undefined
+                                    )
+                                  }
+                                  className="px-2 py-1 rounded-md text-[11px] bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200"
+                                >
+                                  <option value="">Pending reason (optional)</option>
+                                  {PENDING_REASON_OPTIONS.map((opt) => (
+                                    <option key={opt.id} value={opt.id}>
+                                      {opt.label}
+                                    </option>
+                                  ))}
+                                </select>
+                              )}
                             </div>
                           )}
                         </td>
@@ -593,6 +678,17 @@ export function SpreadsheetTaskSheet({
                             >
                               {isSkipped ? <RotateCcw className="w-3.5 h-3.5" /> : <SkipForward className="w-3.5 h-3.5" />}
                             </button>
+                            {onStartFocus && (
+                              <button
+                                type="button"
+                                onClick={() => onStartFocus(row.task)}
+                                aria-label={`Start focus timer for "${row.task.title}"`}
+                                title="Start optional Focus timer"
+                                className="p-1 rounded text-slate-400 hover:text-[#2563EB] cursor-pointer"
+                              >
+                                <Timer className="w-3.5 h-3.5" />
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => onOpenTaskSettings(row.task)}

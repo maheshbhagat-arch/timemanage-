@@ -1,0 +1,1346 @@
+# PROJECT: MY LIFE OS
+## Premium Personal AI Productivity, Daily Journal & Life Management System
+
+Build a complete, production-ready, personal productivity web application with advanced AI assistance, task management, personal goals, daily journaling, historical analytics and autonomous in-app task management.
+
+This application is strictly for my personal use, not a public SaaS product.
+
+The application must use:
+- Firebase Authentication.
+- Firebase Cloud Firestore.
+- NVIDIA Nemotron 3 Ultra 550B-A55B.
+- A secure backend for AI requests and application actions.
+- An installable, responsive PWA.
+
+IMPORTANT: This is an extension of the existing project. First inspect the entire existing project. Preserve working features, existing Firebase configuration, existing user data and historical task records.
+
+Do not unnecessarily rebuild or replace the existing project.
+
+# 1. NVIDIA NEMOTRON AI — THE BRAIN OF THE APPLICATION
+
+Use ONLY this AI model:
+
+Official model:
+nvidia/nemotron-3-ultra-550b-a55b
+
+NVIDIA API Base URL:
+https://integrate.api.nvidia.com/v1
+
+Chat Completions Endpoint:
+POST /chat/completions
+
+Authentication:
+Bearer NVIDIA_API_KEY
+
+Use the exact model ID above.
+
+STRICT RULES:
+- Do not integrate Gemini.
+- Do not integrate OpenAI.
+- Do not integrate Claude.
+- Do not introduce alternative AI models.
+- Do not provide a model selection dropdown.
+- Every AI feature must use this single Nemotron model.
+
+Create a secure backend AI service that handles all NVIDIA API calls.
+
+Configuration:
+NVIDIA_API_KEY=your_api_key
+NVIDIA_MODEL=nvidia/nemotron-3-ultra-550b-a55b
+NVIDIA_BASE_URL=https://integrate.api.nvidia.com/v1
+
+Never expose the API key in:
+- Frontend JavaScript.
+- Browser network responses.
+- Public Firestore documents.
+- GitHub repositories.
+- Client-side configuration.
+
+Implement a Test NVIDIA Connection button and connection status indicator.
+
+Handle:
+- Rate limits.
+- API errors.
+- Network failures.
+- Request timeouts.
+- Invalid responses.
+- Missing API keys.
+
+Use official NVIDIA-compatible function calling for AI agent actions. Since structured output support is not guaranteed, validate every tool argument on the backend using a strict schema before executing it.
+
+# 2. AI PERSONALITY AND COMMUNICATION
+
+The assistant should feel like a personal productivity companion.
+
+Default communication language: Natural Hinglish.
+
+It must understand:
+- Hindi.
+- English.
+- Hinglish.
+- Roman Hindi.
+
+The assistant should be:
+- Motivational.
+- Friendly.
+- Practical.
+- Intelligent.
+- Supportive but honest.
+- Capable of remembering relevant previous journal entries and goals.
+
+It should not give repetitive motivational quotes.
+
+It should understand my actual task history and personalize messages using real information.
+
+Create an AI personality setting:
+
+- Supportive Coach.
+- Strict Discipline Coach.
+- Friendly Assistant.
+- Professional Productivity Advisor.
+
+Allow changing personality without changing the underlying AI model.
+
+# 3. AI MORNING GREETING SYSTEM
+
+Whenever I open the application for the first time each day, show a personalized greeting.
+
+Examples:
+
+"Good Morning! Aaj ek fresh start hai. Kal ki progress achhi thi. Aaj apne important tasks par focus rakho."
+
+"Good Morning! Aaj tumhare 6 tasks planned hain. Sabse important task se shuru karte hain."
+
+"Welcome back! Kal kuch tasks pending reh gaye the. Koi problem nahi. Aaj unhe properly plan karte hain."
+
+Requirements:
+- Detect local date and time.
+- Morning, afternoon and evening greetings.
+- Use actual task history.
+- Mention today's scheduled tasks.
+- Optionally mention yesterday's progress.
+- Give one practical daily focus suggestion.
+- Allow replying directly to the AI greeting.
+- Cache the generated greeting for the current date.
+- Do not generate a new greeting on every refresh.
+- Do not invent past achievements.
+
+Create a personalized AI greeting card on the dashboard.
+
+# 4. AUTOMATIC AI MOTIVATION AFTER TASK COMPLETION
+
+This feature is extremely important.
+
+Whenever I complete a task by ticking its checkbox, automatically generate a short personalized motivational message using Nemotron.
+
+Example:
+
+Task completed: Physics Practice
+
+AI:
+"Great! Physics practice complete ho gayi. Consistency maintain karna important hai. Ab next task par focus karo."
+
+Another example:
+
+"Excellent! Aaj ek aur important task complete hua. Keep moving forward."
+
+Requirements:
+- Generate messages automatically after successful task completion.
+- Mention the actual task name.
+- Use the user's completion history when relevant.
+- Keep messages short and natural.
+- Avoid repetitive responses.
+- Show a small animated success notification.
+- Allow disabling these messages from Settings.
+- Save generated messages in the relevant task completion record.
+- Never generate messages for tasks that were not actually completed.
+
+Avoid duplicate AI requests when a checkbox is accidentally clicked multiple times.
+
+Use unique completion event IDs and cache the generated message.
+
+If the AI API is unavailable, do not pretend an AI message was generated.
+
+# 5. AI PERSONAL TASK AGENT
+
+This is one of the most important features.
+
+I want to communicate with my AI as if I am talking to a personal assistant.
+
+Create a dedicated AI Agent interface with:
+- Chat interface.
+- Conversation history.
+- Message timestamps.
+- AI typing indicator.
+- Streaming responses where supported.
+- Context-aware responses.
+- Quick suggested prompts.
+- Clear action summaries.
+
+The AI should be able to actually perform actions inside this application.
+
+It must not be just a chatbot that tells me how to do things manually.
+
+## Supported Agent Actions
+
+The AI can:
+
+1. Create a new task.
+2. Edit an existing task.
+3. Delete a task after confirmation.
+4. Mark a task completed.
+5. Restore a completed task to pending.
+6. Create new task lists.
+7. Rename task lists.
+8. Add subtasks.
+9. Edit subtasks.
+10. Reorder tasks.
+11. Change task priority.
+12. Set recurring schedules.
+13. Change Sunday settings.
+14. Schedule tomorrow's tasks.
+15. Move tasks to another date.
+16. Create weekly plans.
+17. Create daily schedules.
+18. Add task reminders.
+19. Create monthly goals.
+20. Create yearly goals.
+21. Link tasks to goals.
+22. Retrieve task history.
+23. Retrieve journal entries.
+24. Generate progress reports.
+25. Analyse historical graphs.
+26. Create focus sessions.
+27. Save daily journal responses.
+28. Retrieve pending task reasons.
+29. Create notes.
+30. Generate weekly and monthly reports.
+
+## Natural Language Examples
+
+I should be able to say:
+
+"Kal ke liye Mathematics practice add kar do."
+
+"Tomorrow subah 7 baje Physics ka reminder lagao."
+
+"Aaj ke saare pending tasks dikhao."
+
+"Kal ki meri complete task history batao."
+
+"Mere last 30 days ka progress analyse karo."
+
+"December mein maine kitne tasks complete kiye?"
+
+"Ek new goal banao, December ke end tak selected chapters complete karne hain."
+
+"Physics Study ke andar teen subtasks add karo: Chapter 1, Numericals, Revision."
+
+"Sunday ko sirf selected tasks active rakhna."
+
+"Is week ka schedule properly bana do."
+
+The AI must understand intent, retrieve relevant application data and execute approved operations.
+
+## Agent Safety and Permission System
+
+Implement strict permissions.
+
+The AI can directly perform clear, ordinary actions such as creating a requested task or adding a subtask.
+
+However:
+
+- Show a preview before applying complex schedule changes.
+- Ask confirmation before bulk changes.
+- Always ask confirmation before deleting records.
+- Never permanently delete historical data automatically.
+- Never clear an entire list without explicit confirmation.
+- Never silently rewrite previous completion records.
+- Never fabricate success.
+- Never claim an action is complete until the backend confirms success.
+
+Use allowlisted application functions.
+
+Do not allow arbitrary database queries, direct code execution, shell commands or unrestricted computer control.
+
+Record every action performed by the AI in an Agent Activity Log with timestamp and action result.
+
+# 6. DAILY JOURNAL — AI INTERACTIVE EVENING REVIEW
+
+Create a dedicated Daily Journal page.
+
+Every night at my selected time, default 9:00 PM, the AI should initiate a personal reflection session.
+
+The AI should ask these three main questions ONE AT A TIME.
+
+**Question 1: Aaj tumne kya achieve kiya?**
+
+The AI should compare the response against today's actual completed tasks where relevant.
+
+**Question 2: Kya pending reh gaya aur kyun?**
+
+Offer reasons:
+- Time nahi mila.
+- Task difficult tha.
+- Priority change hui.
+- Bhool gaya.
+- Postpone kiya.
+- Koi other reason.
+
+**Question 3: Kal tum kis cheez par focus karna chahte ho?**
+
+The AI should understand tomorrow's focus and suggest a practical plan.
+
+Allow the user to type free-form answers instead of forcing fixed options.
+
+## Journal Conversation Experience
+
+Design the journal like a friendly AI conversation.
+
+The AI asks a question.
+
+I answer.
+
+The AI acknowledges my answer.
+
+Then it asks the next question.
+
+After all three answers, generate a short daily reflection summary.
+
+Allow:
+- Edit answers.
+- Save drafts.
+- Resume unfinished journal sessions.
+- Skip optional questions.
+- View previous journal entries.
+- Search old journal entries.
+
+Automatically save each answer to Firestore as it is submitted.
+
+Do not lose answers when the page is refreshed or closed.
+
+Every entry must be connected to its exact local calendar date.
+
+## Additional Journal Fields
+
+Add optional self-reflection fields:
+
+- Energy level: 1–5.
+- Mood selection.
+- Focus level: 1–5.
+- Sleep quality: Optional.
+- Overall day rating: 1–5.
+
+These should be optional personal reflection fields, not medical assessments.
+
+## Journal AI Insights
+
+AI should analyse:
+- What I commonly achieve.
+- What frequently remains pending.
+- My most common postponement reasons.
+- My stated goals.
+- My next-day priorities.
+- Changes in journal consistency.
+
+AI can suggest improvements, but must not invent information or treat an unanswered journal as a completed reflection.
+
+# 7. JOURNAL-BASED HISTORICAL PROGRESS SYSTEM
+
+The journal should contribute to the personal progress dashboard.
+
+Create a dedicated Historical Progress section.
+
+Users must be able to select:
+
+- Last 7 Days.
+- Last 30 Days.
+- Last 2 Months.
+- Last 3 Months.
+- Last 6 Months.
+- Last 365 Days.
+- All Time.
+- Custom Date Range.
+
+The All Time option is important. Never restrict the user to just the last 365 days.
+
+## Required Graphs
+
+1. Daily Task Completion Graph.
+2. Daily Journal Consistency Graph.
+3. Weekly Productivity Trend.
+4. Monthly Progress Comparison.
+5. Focus Hours Graph.
+6. Goal Completion Graph.
+7. Completed vs Pending vs Skipped.
+8. Energy and Focus Self-Rating Trends.
+9. Pending Reason Analysis.
+
+Provide daily, weekly and monthly graph views.
+
+Allow clicking any date or graph point to open the underlying records.
+
+## Journal-Based AI Historical Reports
+
+Ask Nemotron to generate reports using actual historical data.
+
+Examples:
+
+"Last 30 days mein tumhari journal entries aur task completion ka summary."
+
+"Last 3 months mein kaunse tasks sabse frequently pending rahe?"
+
+"Last 365 days mein tumhari productivity kaise change hui?"
+
+"Previous month aur current month ke progress mein kya difference hai?"
+
+AI report should include:
+- Main achievements.
+- Recurring difficulties.
+- Common pending reasons.
+- Goal progress.
+- Journal consistency.
+- Practical next steps.
+
+Important analytics rules:
+
+- Never treat a missing journal entry as zero achievement.
+- Distinguish no record from zero progress.
+- Do not invent missing historical data.
+- Do not change historical data during analytics.
+- Clearly display the selected date range.
+- Clearly distinguish completed, pending, skipped and overdue tasks.
+- Display the underlying count alongside percentages.
+- Use actual Firestore records only.
+
+# 8. SUBTASKS / MINI CHECKLIST SYSTEM
+
+Inside every task, provide a Subtasks section.
+
+Example:
+
+Main Task: Physics Study
+
+1. Chapter 1 — checkbox.
+2. Numericals — checkbox.
+3. Revision — checkbox.
+
+Features:
+- Add unlimited practical subtasks.
+- Edit subtask names.
+- Reorder subtasks.
+- Mark each subtask completed.
+- Show mini progress percentage.
+- Delete subtasks with confirmation.
+- Add notes to individual subtasks.
+- Add optional deadlines.
+- Allow nested checklists if supported cleanly.
+
+Example display:
+
+Physics Study
+3 Subtasks
+
+[✓] Chapter 1
+[✓] Numericals
+[ ] Revision
+
+Progress: 2/3
+
+## Main Task Completion Rules
+
+Allow task-specific configuration:
+
+- Manual completion.
+- Require all subtasks completed before main completion.
+- Automatically complete main task when all subtasks are done.
+
+For recurring tasks, preserve an independent subtask completion state for every scheduled date.
+
+Changing a subtask template must not silently rewrite old historical checklist records.
+
+# 9. PERSONAL GOALS & LIFE PLANNING
+
+Create a dedicated Goals section.
+
+Support:
+
+- Yearly goals.
+- Monthly goals.
+- Weekly goals.
+- Daily objectives.
+- Long-term personal goals.
+
+Each goal should have:
+- Title.
+- Description.
+- Start date.
+- Target date.
+- Priority.
+- Category.
+- Progress percentage.
+- Milestones.
+- Linked tasks.
+- Goal notes.
+- Status.
+
+Example:
+
+Yearly Goal: Complete academic preparation.
+
+Monthly Goal: Complete selected chapters.
+
+Weekly Goal: Complete three chapters.
+
+Daily Tasks: Theory, numerical practice and revision.
+
+Allow AI to break large goals into smaller milestones and daily tasks.
+
+AI must show proposed tasks for approval before creating large task batches.
+
+Never automatically mark a goal completed merely because the AI says it is complete.
+
+# 10. SMART PENDING TASK MANAGER
+
+For every unfinished task, allow the user to record why it remained incomplete.
+
+Reasons:
+- Time unavailable.
+- Difficult task.
+- Forgot.
+- Priority changed.
+- Waiting for something.
+- Postponed.
+- Other.
+
+Store reasons by individual date and task occurrence.
+
+AI should identify patterns.
+
+Example:
+
+"Math Practice 4 times postpone hui hai. Kya hum iska duration reduce karein ya ise kisi doosre time par schedule karein?"
+
+Allow AI to suggest:
+- Reschedule.
+- Break into subtasks.
+- Reduce estimated duration.
+- Increase priority.
+- Change reminder.
+- Keep the original schedule.
+
+AI should never continuously postpone tasks without approval.
+
+# 11. DAILY ENERGY & MOOD TRACKER
+
+Add a small optional daily self-check.
+
+Track:
+- Energy.
+- Mood.
+- Focus.
+- Sleep quality.
+- Overall day rating.
+
+Display historical trends alongside journal records.
+
+Let the user disable these metrics.
+
+Keep this feature private and non-diagnostic.
+
+# 12. MAIN DAILY TASK SHEET
+
+The main interface must be spreadsheet-style.
+
+Required columns:
+
+| SN | TASK NAME | DONE | SETTINGS |
+|---|---|---|---|
+| 01 | Morning Study | Checkbox | Gear |
+| 02 | Physics Practice | Checkbox | Gear |
+| 03 | Mathematics | Checkbox | Gear |
+
+Requirements:
+- Automatic serial numbers.
+- Editable task names.
+- Individual checkbox.
+- Individual settings icon.
+- Add Task button.
+- Drag-and-drop ordering.
+- Search and filters.
+- Editable rows.
+- Optional additional columns.
+- Compact and comfortable layout.
+
+The SN must not be the permanent database ID.
+
+## Individual Task Settings
+
+Each task must have independent settings.
+
+Recurrence:
+- One-time.
+- Every day.
+- Selected weekdays.
+- Weekly.
+- Custom schedule.
+
+Sunday:
+- Sunday OFF.
+- Sunday ON.
+- Sunday only.
+- Custom selected days.
+
+Additional settings:
+- Start date.
+- End date.
+- Priority.
+- Category.
+- Reminder time.
+- Estimated duration.
+- Description.
+- Notes.
+- Subtask configuration.
+- Task colour.
+- Notification on/off.
+
+Do not use a global Sunday setting instead of task-specific settings.
+
+# 13. MULTIPLE TASK LISTS
+
+Allow multiple independent lists:
+
+- Daily Routine.
+- Study.
+- Personal.
+- Fitness.
+- Projects.
+- Custom Lists.
+
+Every list must have its own:
+- Task records.
+- Schedule.
+- Daily completion history.
+- Subtasks.
+- Settings.
+- Graph.
+- Analytics.
+
+Allow rename, duplicate, archive and delete with confirmation.
+
+# 14. DATE-WISE SCHEDULING AND CALENDAR
+
+Add date navigation:
+
+- Yesterday.
+- Today.
+- Tomorrow.
+- Next Date.
+- Calendar Picker.
+
+Allow creation of future task plans.
+
+When opening another date, show tasks scheduled for that date.
+
+Important:
+- Completing today's task must not complete tomorrow's task.
+- Historical completion records must remain untouched.
+- Pending tasks must retain their original dates.
+- Carry-forward must be an explicit action.
+- Prevent duplicate occurrences.
+- Recurrence changes should apply to future scheduling by default.
+
+# 15. WEEKLY PLANNER
+
+Create a weekly calendar from Monday through Sunday.
+
+Features:
+- View all seven days.
+- See scheduled tasks.
+- Move tasks between days.
+- Drag-and-drop scheduling.
+- Copy daily routines.
+- Duplicate an existing week.
+- See weekly workload.
+- Identify scheduling conflicts.
+
+AI can suggest a balanced weekly schedule.
+
+Do not automatically apply a major rescheduling operation without user approval.
+
+# 16. SMART TIME BLOCKING
+
+Allow users to reserve time for individual tasks.
+
+Example:
+
+7:00 AM — Morning Routine.
+
+8:00 AM — Study Session.
+
+11:00 AM — Project Work.
+
+5:00 PM — Revision.
+
+Features:
+- Task duration.
+- Breaks.
+- Start and end time.
+- Overlap warnings.
+- Estimated versus actual duration.
+- Calendar display.
+- AI time suggestions.
+
+# 17. DAILY CAPACITY MANAGER
+
+Allow the user to define available working hours for each day.
+
+Calculate:
+
+- Available time.
+- Estimated task duration.
+- Actual tracked time.
+- Break time.
+- Remaining available time.
+
+If tasks exceed available time, show an overload warning.
+
+AI should recommend moving low-priority tasks rather than creating unrealistic schedules.
+
+# 18. FOCUS MODE
+
+Build a Focus Mode:
+
+- Pomodoro timer.
+- Custom duration.
+- Start/pause/resume.
+- Break timer.
+- Selected task linkage.
+- Focus session history.
+- Daily and weekly focus charts.
+
+Save actual focus sessions in Firestore.
+
+Do not invent time spent on a task.
+
+# 19. TASK INBOX AND QUICK CAPTURE
+
+Create an Inbox for unscheduled tasks and ideas.
+
+Allow:
+- Quick task creation.
+- Quick notes.
+- Future task assignment.
+- Move to a list.
+- Assign a date.
+- Set priority.
+
+AI should categorize inbox entries when requested.
+
+# 20. TASK DEPENDENCIES
+
+Allow linking one task to another.
+
+Example:
+
+Physics Preparation:
+1. Theory.
+2. Concepts.
+3. Numericals.
+4. Revision.
+
+Support:
+- Not Started.
+- Ready.
+- In Progress.
+- Completed.
+- Blocked.
+
+Allow user-configurable dependencies.
+
+Do not create circular dependencies.
+
+# 21. PERSONAL KNOWLEDGE VAULT
+
+Add a personal knowledge section for:
+
+- Quick Notes.
+- Ideas.
+- Project Notes.
+- Study Notes.
+- Important Links.
+- Attachments.
+- Saved References.
+
+Allow attaching notes to individual tasks and goals.
+
+Provide global search.
+
+# 22. MY JOURNEY
+
+Create a dedicated My Journey page.
+
+Display:
+- First app usage date.
+- Total tasks created.
+- Total tasks completed.
+- Total journal entries.
+- Total focus hours.
+- Completed goals.
+- Important milestones.
+- Monthly reports.
+- Yearly summary.
+
+Allow browsing previous years and historical records.
+
+Create a milestone timeline based on actual saved data.
+
+# 23. ADVANCED ANALYTICS DASHBOARD
+
+Create a separate analytics page.
+
+Display:
+- Daily productivity.
+- Weekly productivity.
+- Monthly productivity.
+- Completed tasks.
+- Pending tasks.
+- Skipped tasks.
+- Journal consistency.
+- Focus hours.
+- Goal progress.
+- Task-wise performance.
+- Recurring pending reasons.
+- Historical trends.
+
+Provide date filters from 7 days to All Time.
+
+Use separate charts for different metrics.
+
+Do not create an unexplained combined productivity score.
+
+If introducing a score, document its calculation and allow users to disable it.
+
+# 24. NOTIFICATION SYSTEM
+
+Build proper notifications.
+
+Features:
+- Morning greeting reminder.
+- Individual task reminders.
+- Journal reminder.
+- Upcoming deadline reminder.
+- Pending task reminders.
+- Evening reflection reminder.
+- Snooze.
+- Custom quiet hours.
+- Individual notification controls.
+
+Default journal reminder: 9:00 PM, configurable.
+
+Use an installable PWA and proper browser notification permissions.
+
+For notifications when the browser is closed, implement Web Push or Firebase Cloud Messaging with a secure backend scheduling mechanism.
+
+Do not fake background notifications.
+
+A notification should direct the user to the relevant task or journal screen.
+
+Never send reminders for a task already completed.
+
+# 25. OWNER-ONLY FIREBASE AUTHENTICATION
+
+This is a private personal application.
+
+Use:
+- Firebase Email/Password Authentication.
+- Google Sign-In.
+- Password reset.
+- Persistent login.
+- Profile management.
+
+Allow one designated owner account only.
+
+Disable public registration after the owner has been configured.
+
+Use an owner UID allowlist enforced by the backend and Firestore rules.
+
+Verify Firebase ID tokens on every protected backend request.
+
+Never trust a UID supplied directly by the frontend.
+
+Protect all user records.
+
+# 26. FIRESTORE DATABASE ARCHITECTURE
+
+Use a clean scalable architecture.
+
+Suggested structure:
+
+users/{uid}
+
+users/{uid}/settings/{settingsId}
+
+users/{uid}/lists/{listId}
+
+users/{uid}/lists/{listId}/tasks/{taskId}
+
+users/{uid}/lists/{listId}/tasks/{taskId}/subtasks/{subtaskId}
+
+users/{uid}/lists/{listId}/occurrences/{occurrenceId}
+
+users/{uid}/lists/{listId}/occurrences/{occurrenceId}/subtasks/{subtaskId}
+
+users/{uid}/journalEntries/{localDate}
+
+users/{uid}/goals/{goalId}
+
+users/{uid}/focusSessions/{sessionId}
+
+users/{uid}/notifications/{notificationId}
+
+users/{uid}/notes/{noteId}
+
+users/{uid}/agentActions/{actionId}
+
+users/{uid}/activityEvents/{eventId}
+
+Store:
+- Task templates separately from daily occurrences.
+- Historical completion status separately from recurring task definitions.
+- Subtask templates separately from date-specific subtask progress.
+- Journal answers by local date.
+- AI completion messages with their corresponding completion events.
+- AI agent action logs.
+
+Use deterministic occurrence IDs to prevent duplicates.
+
+Store timestamps consistently using Firestore timestamps and maintain a separate localDate string in YYYY-MM-DD format.
+
+Default timezone: Asia/Kolkata.
+
+Allow changing timezone later.
+
+Historical records must not change when future schedules are edited.
+
+# 27. FIRESTORE SECURITY AND DATA PROTECTION
+
+Implement strict Firestore security rules.
+
+Requirements:
+- Only owner UID can access records.
+- No publicly accessible collections.
+- Validate allowed fields.
+- Protect user ownership.
+- Verify backend requests.
+- Protect sensitive environment variables.
+- Keep secrets out of GitHub.
+
+The backend must independently verify the authenticated owner even when using Firebase Admin SDK.
+
+Never automatically delete old records.
+
+Create:
+- Recently Deleted.
+- Recovery.
+- Manual Backup.
+- JSON Export.
+- CSV Export.
+- PDF Reports.
+- Restore from Backup.
+
+Require confirmation for permanent deletion.
+
+# 28. AI CONTEXT AND MEMORY
+
+Create a persistent AI context system based on application data.
+
+The assistant should remember relevant:
+- Personal goals.
+- Current tasks.
+- Recurring routines.
+- Journal summaries.
+- Pending task reasons.
+- Previous plans.
+- Important preferences.
+
+Do not send the entire Firestore history to NVIDIA for every request.
+
+Retrieve only relevant records and date ranges.
+
+Create compact historical summaries for long-term context.
+
+Allow the user to:
+- View AI memory.
+- Edit saved preferences.
+- Delete AI conversation history.
+- Clear AI summaries.
+- Disable memory features.
+
+AI memory must never become a substitute for permanent Firestore records.
+
+# 29. PREMIUM UI DESIGN
+
+Build a premium modern interface.
+
+Design direction:
+- Clean white and soft-blue theme.
+- Premium typography.
+- Modern rounded cards.
+- Subtle shadows.
+- Smooth transitions.
+- Elegant tables.
+- Beautiful graphs.
+- Consistent icons.
+- Proper spacing.
+- Responsive desktop and mobile design.
+- Light mode.
+- Dark mode.
+
+Navigation:
+
+1. Dashboard.
+2. Daily Task Sheet.
+3. My Lists.
+4. Inbox.
+5. Weekly Planner.
+6. Calendar.
+7. Goals.
+8. Daily Journal.
+9. Focus Mode.
+10. My Progress.
+11. My Journey.
+12. Knowledge Vault.
+13. AI Personal Agent.
+14. History.
+15. Notifications.
+16. Settings.
+
+The dashboard should be customizable with widgets.
+
+Allow users to rearrange, hide and show dashboard sections.
+
+Do not make the application look like a generic admin panel.
+
+# 30. SETTINGS
+
+Create separate settings categories.
+
+Appearance:
+- Light/Dark mode.
+- Accent colour.
+- Typography.
+- Table layout.
+- Compact mode.
+
+Task Management:
+- Default list.
+- Checkbox style.
+- Serial number visibility.
+- Column visibility.
+- Default priorities.
+- Sunday settings.
+
+Notifications:
+- Reminder time.
+- Quiet hours.
+- Push notification permission.
+- Journal reminders.
+- Task completion messages.
+
+AI Assistant:
+- NVIDIA connection status.
+- Test connection.
+- API configuration instructions.
+- Coach personality.
+- Language.
+- Daily greeting ON/OFF.
+- Automatic completion motivation ON/OFF.
+- AI memory ON/OFF.
+- Usage information.
+
+Data:
+- Export.
+- Backup.
+- Restore.
+- Recovery.
+- Delete account data.
+
+Security:
+- Owner-only access.
+- Session logout.
+- Optional app PIN.
+- Privacy controls.
+
+# 31. TECHNICAL ARCHITECTURE
+
+Before development:
+
+1. Inspect all existing source files.
+2. Identify framework and application structure.
+3. Inspect Firebase initialization.
+4. Inspect current authentication.
+5. Inspect existing database collections.
+6. Identify existing backend.
+7. Preserve working functionality.
+8. Do not overwrite user records.
+
+Use the existing technology stack wherever practical.
+
+Create modular services for:
+- Firebase Authentication.
+- Firestore.
+- Task Management.
+- Recurrence Engine.
+- Journal.
+- Goals.
+- Analytics.
+- NVIDIA AI.
+- Agent Tools.
+- Notifications.
+- Backup.
+- Focus Sessions.
+
+Reuse an existing secure Node.js backend where practical.
+
+Do not introduce unnecessary infrastructure.
+
+Do not require Firebase Cloud Functions if an existing properly secured backend can handle the same functions.
+
+Use environment variables and appropriate secret management.
+
+# 32. IMPORTANT AI AGENT IMPLEMENTATION DETAILS
+
+Build an explicit set of backend tools for Nemotron.
+
+Examples:
+
+getTasksByDate
+getTasksByRange
+createTask
+updateTask
+completeTask
+reopenTask
+addSubtask
+updateSubtask
+createTaskList
+updateTaskSchedule
+createGoal
+updateGoal
+createJournalEntry
+getJournalHistory
+getProductivityAnalytics
+getPendingTaskReasons
+createReminder
+createFocusSession
+createNote
+getUserPreferences
+
+Every tool must:
+- Verify authenticated ownership.
+- Validate arguments.
+- Verify referenced IDs.
+- Check date and schedule constraints.
+- Use transactional writes where appropriate.
+- Return a meaningful success or error response.
+- Record important changes in the activity log.
+
+Use idempotency keys for actions that may be retried.
+
+AI tools should operate only on records owned by the authenticated account.
+
+The AI must not access the raw database without controlled application services.
+
+# 33. PERFORMANCE AND COST OPTIMIZATION
+
+Use the following safeguards:
+
+- Cache daily greetings.
+- Cache generated task completion messages.
+- Avoid generating duplicate AI responses.
+- Use short output for simple motivational messages.
+- Use detailed analysis only when requested or needed.
+- Use pagination for historical records.
+- Avoid loading all 365 days of records repeatedly.
+- Cache report summaries.
+- Use server-side filtering and aggregation where appropriate.
+- Minimize unnecessary Firestore reads.
+- Provide API usage information where available.
+
+Make AI usage configurable without changing the model.
+
+Do not make unnecessary NVIDIA API calls on every page render.
+
+# 34. FINAL TESTING CHECKLIST
+
+Do not declare the application complete without testing these scenarios.
+
+TEST 1:
+Create a personal task list.
+
+TEST 2:
+Create a recurring task with Sunday OFF.
+
+TEST 3:
+Create a separate Sunday-only task.
+
+TEST 4:
+Create a task for tomorrow.
+
+TEST 5:
+Add three subtasks.
+
+TEST 6:
+Complete one subtask and verify its progress.
+
+TEST 7:
+Complete today's task and verify tomorrow's task remains independently pending.
+
+TEST 8:
+Open Daily Journal and complete all three AI questions.
+
+TEST 9:
+Refresh the page and verify journal answers remain saved.
+
+TEST 10:
+Reopen an old journal date and verify its answers.
+
+TEST 11:
+Complete a task and verify the automatic motivational message is generated and saved.
+
+TEST 12:
+Open the application on another date and verify a new date-specific greeting.
+
+TEST 13:
+Ask the AI agent to create a task through natural language.
+
+TEST 14:
+Ask the AI to retrieve the last 30 days' progress.
+
+TEST 15:
+Ask the AI to analyse the last 365 days.
+
+TEST 16:
+Verify All Time analytics.
+
+TEST 17:
+Verify custom date ranges.
+
+TEST 18:
+Verify journal consistency and task completion are separate graph metrics.
+
+TEST 19:
+Verify no-journal days are not treated as zero productivity.
+
+TEST 20:
+Create monthly and yearly goals.
+
+TEST 21:
+Link tasks to goals and verify goal progress.
+
+TEST 22:
+Verify pending task reasons are saved by date.
+
+TEST 23:
+Test weekly AI review.
+
+TEST 24:
+Test focus timer and saved focus sessions.
+
+TEST 25:
+Test browser notifications and reminder settings.
+
+TEST 26:
+Test unauthorized account access.
+
+TEST 27:
+Test backup and recovery.
+
+TEST 28:
+Log out, log in and verify all historical records remain available.
+
+TEST 29:
+Test NVIDIA API connection and error handling.
+
+TEST 30:
+Verify AI actions appear in the activity log and destructive operations require confirmation.
+
+# 35. DEVELOPMENT PRIORITIES
+
+Implement in phases without abandoning any requirement.
+
+Phase 1:
+- Preserve existing project.
+- Firebase owner-only access.
+- Main task sheet.
+- Individual task settings.
+- Recurrence engine.
+- Date-wise task occurrences.
+- Subtasks.
+- Historical records.
+
+Phase 2:
+- Daily Journal.
+- Three-question AI conversation.
+- Automatic saving.
+- Morning greeting.
+- Task completion motivation.
+- NVIDIA integration.
+
+Phase 3:
+- AI agent tool calling.
+- Natural-language task management.
+- AI historical analysis.
+- Journal insights.
+- Progress graphs.
+
+Phase 4:
+- Goals.
+- Pending reason analysis.
+- Mood and energy tracking.
+- Weekly planning.
+- Time blocking.
+- Focus mode.
+- My Journey.
+
+Phase 5:
+- Notifications.
+- PWA/offline support.
+- Backup and recovery.
+- Advanced customization.
+- Performance optimization.
+- Full testing.
+
+# FINAL INSTRUCTIONS
+
+This must be a real, functioning personal application.
+
+I want to open the app every morning and receive a personalized Hinglish greeting from Nemotron.
+
+I want to discuss my tasks and plans with the AI naturally.
+
+I want the AI to perform actual approved actions inside my application instead of merely giving instructions.
+
+When I complete a task, I want automatic personalized motivation.
+
+Every night, I want the AI to ask my three journal questions and save my answers.
+
+I want to see my progress over 30 days, 2 months, 3 months, 6 months, 365 days and All Time.
+
+I want all my old task records, journal entries and historical graphs permanently preserved unless I explicitly delete them.
+
+The experience should feel like having a private AI productivity assistant that understands my routines, helps me plan my day and gives me a clear picture of my long-term progress.
+
+Do not build only a prototype.
+
+Do not leave non-functional buttons.
+
+Do not use fake analytics.
+
+Do not use dummy AI responses while claiming the API is connected.
+
+Do not replace existing working code unnecessarily.
+
+Complete the implementation, test all features, fix errors and provide a final implementation report.
+
+Clearly identify any remaining external configuration, especially Firebase credentials, NVIDIA API key, owner UID and push notification setup.

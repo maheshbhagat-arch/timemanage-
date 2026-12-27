@@ -175,6 +175,41 @@ export function NotificationsView({
           </div>
         </div>
 
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div>
+            <label htmlFor="nt-journal" className="block text-xs text-slate-600 dark:text-slate-400 mb-1">
+              Daily journal reminder time
+            </label>
+            <input
+              id="nt-journal"
+              type="time"
+              value={draft.journalReminderTime || '21:00'}
+              onChange={(e) => setDraft({ ...draft, journalReminderTime: e.target.value })}
+              className="w-full px-3 py-2 rounded-lg text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 tabular-nums"
+            />
+          </div>
+          <div>
+            <label htmlFor="nt-cap" className="block text-xs text-slate-600 dark:text-slate-400 mb-1">
+              Daily workload capacity (minutes)
+            </label>
+            <input
+              id="nt-cap"
+              type="number"
+              min={60}
+              max={960}
+              step={30}
+              value={draft.dailyCapacityMinutes || 480}
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  dailyCapacityMinutes: Math.max(60, Math.min(960, Number(e.target.value) || 480)),
+                })
+              }
+              className="w-full px-3 py-2 rounded-lg text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 tabular-nums"
+            />
+          </div>
+        </div>
+
         <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
           <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-200">
             <input

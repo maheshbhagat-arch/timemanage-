@@ -121,7 +121,8 @@ service cloud.firestore {
           'category', 'color', 'checkboxStyleOverride', 'recurrenceType', 'selectedWeekdays',
           'sundayRule', 'repeatInterval', 'startDate', 'endDate', 'reminderTime',
           'notificationEnabled', 'reminderLeadMinutes', 'sortOrder', 'isArchived',
-          'isDeleted', 'deletedAt', 'createdAt', 'updatedAt'
+          'isDeleted', 'deletedAt', 'createdAt', 'updatedAt',
+          'estimatedMinutes', 'subtasks', 'subtaskRule', 'goalId', 'isInbox'
         ])
         && data.taskId == taskId
         && data.listId == listId
@@ -159,7 +160,9 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'occurrenceId', 'taskId', 'listId', 'userId', 'scheduledDate',
-          'status', 'completedAt', 'completionNote', 'createdAt', 'updatedAt'
+          'status', 'completedAt', 'completionNote', 'createdAt', 'updatedAt',
+          'completedSubtaskIds', 'pendingReason', 'pendingReasonNote',
+          'aiMotivation', 'completionEventId'
         ])
         && data.occurrenceId == occurrenceId
         && data.listId == listId
@@ -187,6 +190,12 @@ service cloud.firestore {
         && isValidOptionalDateStr(data.scheduledDate)
         && data.isRead is bool
         && data.createdAt is timestamp;
+    }
+
+    function isValidOwnedDoc(data, userId) {
+      return data is map
+        && data.userId == userId
+        && data.userId == request.auth.uid;
     }
 
     // === Owner Profile ===
@@ -272,6 +281,64 @@ service cloud.firestore {
             && incoming().updatedAt == request.time;
           allow delete: if isOwner(userId) && isValidId(listId) && isValidId(occurrenceId);
         }
+      }
+
+      // === Daily Journal Entries (keyed by local YYYY-MM-DD) ===
+      match /journalEntries/{localDate} {
+        allow get: if isOwner(userId) && isValidDateStr(localDate);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create, update: if isOwner(userId)
+          && isValidDateStr(localDate)
+          && isValidOwnedDoc(incoming(), userId)
+          && incoming().localDate == localDate
+          && incoming().updatedAt == request.time;
+        allow delete: if isOwner(userId) && isValidDateStr(localDate);
+      }
+
+      // === Personal Goals ===
+      match /goals/{goalId} {
+        allow get: if isOwner(userId) && isValidId(goalId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create, update: if isOwner(userId)
+          && isValidId(goalId)
+          && isValidOwnedDoc(incoming(), userId)
+          && incoming().goalId == goalId
+          && incoming().updatedAt == request.time;
+        allow delete: if isOwner(userId) && isValidId(goalId);
+      }
+
+      // === Focus Mode / Pomodoro Sessions ===
+      match /focusSessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create, update: if isOwner(userId)
+          && isValidId(sessionId)
+          && isValidOwnedDoc(incoming(), userId)
+          && incoming().sessionId == sessionId;
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+
+      // === Knowledge Vault Notes & Quick Capture ===
+      match /notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(noteId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create, update: if isOwner(userId)
+          && isValidId(noteId)
+          && isValidOwnedDoc(incoming(), userId)
+          && incoming().noteId == noteId
+          && incoming().updatedAt == request.time;
+        allow delete: if isOwner(userId) && isValidId(noteId);
+      }
+
+      // === AI Agent Activity Log ===
+      match /agentActions/{actionId} {
+        allow get: if isOwner(userId) && isValidId(actionId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(actionId)
+          && isValidOwnedDoc(incoming(), userId)
+          && incoming().actionId == actionId;
+        allow update, delete: if false;
       }
 
       // === Notification Inbox ===

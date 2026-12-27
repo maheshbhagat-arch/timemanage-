@@ -1,5 +1,5 @@
 import { auth } from '../lib/firebase';
-import type { MotivationStyle } from '../types/workspace';
+import type { MotivationStyle, ProposedAgentAction } from '../types/workspace';
 
 export interface AiStatusResponse {
   configured: boolean;
@@ -23,6 +23,7 @@ export interface AiTestResponse {
 export interface AiChatResponse {
   reply: string;
   model: string;
+  actions?: ProposedAgentAction[];
   usageToday: number;
   dailyLimit: number;
 }
@@ -64,10 +65,12 @@ export async function askNemotron(params: {
     | 'weekly_analysis'
     | 'missed_tasks'
     | 'completion_boost'
+    | 'journal_summary'
     | 'chat';
   message?: string;
   context: string;
   motivationStyle: MotivationStyle;
+  enableTools?: boolean;
   history?: Array<{ role: 'user' | 'assistant'; content: string }>;
 }): Promise<AiChatResponse> {
   const headers = await getAuthHeaders();

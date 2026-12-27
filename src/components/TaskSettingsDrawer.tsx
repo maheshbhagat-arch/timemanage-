@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Archive, Copy, Trash2, X } from 'lucide-react';
+import { Archive, Copy, Plus, Trash2, X } from 'lucide-react';
 import {
   TASK_COLOR_OPTIONS,
   WEEKDAY_LABELS,
   type CheckboxStyleOverride,
+  type PersonalGoal,
   type RecurrenceType,
+  type SubtaskCompletionRule,
+  type SubtaskItem,
   type SundayRule,
   type TaskPriority,
   type TaskTemplate,
@@ -15,6 +18,7 @@ interface TaskSettingsDrawerProps {
   task: TaskTemplate | null;
   open: boolean;
   defaultDate: string;
+  goals?: PersonalGoal[];
   onClose: () => void;
   onSave: (
     updates: Omit<TaskTemplate, 'taskId' | 'listId' | 'userId' | 'isArchived' | 'isDeleted' | 'deletedAt' | 'createdAt' | 'updatedAt'>,
@@ -31,6 +35,7 @@ export function TaskSettingsDrawer({
   task,
   open,
   defaultDate,
+  goals = [],
   onClose,
   onSave,
   onDuplicate,
@@ -58,6 +63,14 @@ export function TaskSettingsDrawer({
   const [notificationEnabled, setNotificationEnabled] = useState(true);
   const [reminderLeadMinutes, setReminderLeadMinutes] = useState(10);
 
+  // Life OS optional fields
+  const [estimatedMinutes, setEstimatedMinutes] = useState<string>('');
+  const [subtasks, setSubtasks] = useState<SubtaskItem[]>([]);
+  const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
+  const [subtaskRule, setSubtaskRule] = useState<SubtaskCompletionRule>('manual');
+  const [goalId, setGoalId] = useState('');
+  const [isInbox, setIsInbox] = useState(false);
+
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -80,6 +93,11 @@ export function TaskSettingsDrawer({
       setReminderTime(task.reminderTime || '');
       setNotificationEnabled(task.notificationEnabled);
       setReminderLeadMinutes(task.reminderLeadMinutes ?? 10);
+      setEstimatedMinutes(task.estimatedMinutes ? String(task.estimatedMinutes) : '');
+      setSubtasks(task.subtasks ?? []);
+      setSubtaskRule(task.subtaskRule || 'manual');
+      setGoalId(task.goalId || '');
+      setIsInbox(Boolean(task.isInbox));
     } else {
       setTitle('');
       setDescription('');
@@ -97,7 +115,13 @@ export function TaskSettingsDrawer({
       setReminderTime('');
       setNotificationEnabled(true);
       setReminderLeadMinutes(10);
+      setEstimatedMinutes('');
+      setSubtasks([]);
+      setSubtaskRule('manual');
+      setGoalId('');
+      setIsInbox(false);
     }
+    setNewSubtaskTitle('');
     setError('');
   }, [open, task, defaultDate]);
 
@@ -176,6 +200,11 @@ export function TaskSettingsDrawer({
           reminderTime,
           notificationEnabled,
           reminderLeadMinutes,
+          estimatedMinutes: estimatedMinutes.trim() ? Math.max(5, Math.min(720, Number(estimatedMinutes) || 0)) : undefined,
+          subtasks: subtasks.length > 0 ? subtasks : undefined,
+          subtaskRule: subtasks.length > 0 ? subtaskRule : 'manual',
+          goalId: goalId || undefined,
+          isInbox,
           sortOrder: task?.sortOrder ?? 999,
         },
         task?.taskId
@@ -511,6 +540,145 @@ export function TaskSettingsDrawer({
                 />
               </div>
             </div>
+          </div>
+
+          {/* Life OS: Duration, Subtasks, Goal & Inbox */}
+          <div className="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-3">
+            <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+              Focus, checklist &amp; goal link
+            </h3>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="ts-est" className="block text-xs text-slate-600 dark:text-slate-400 mb-1">
+                  Est. duration (min)
+                </label>
+                <input
+                  id="ts-est"
+                  type="number"
+                  min={5}
+                  max={720}
+                  step={5}
+                  value={estimatedMinutes}
+                  onChange={(e) => setEstimatedMinutes(e.target.value)}
+                  placeholder="e.g. 45"
+                  className="w-full px-2.5 py-2 rounded-lg text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 tabular-nums"
+                />
+              </div>
+              <div>
+                <label htmlFor="ts-goal" className="block text-xs text-slate-600 dark:text-slate-400 mb-1">
+                  Linked goal
+                </label>
+                <select
+                  id="ts-goal"
+                  value={goalId}
+                  onChange={(e) => setGoalId(e.target.value)}
+                  className="w-full px-2.5 py-2 rounded-lg text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
+                >
+                  <option value="">None</option>
+                  {goals.map((g) => (
+                    <option key={g.goalId} value={g.goalId}>
+                      {g.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Subtasks mini checklist */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-slate-600 dark:text-slate-400">
+                  Subtasks / mini checklist ({subtasks.length})
+                </span>
+                {subtasks.length > 0 && (
+                  <select
+                    aria-label="Subtask completion rule"
+                    value={subtaskRule}
+                    onChange={(e) => setSubtaskRule(e.target.value as SubtaskCompletionRule)}
+                    className="px-2 py-1 rounded-md text-[11px] bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200"
+                  >
+                    <option value="manual">Manual tick</option>
+                    <option value="auto_complete">Auto-complete when all done</option>
+                    <option value="require_subtasks">Require subtasks first</option>
+                  </select>
+                )}
+              </div>
+
+              {subtasks.length > 0 && (
+                <div className="space-y-1.5">
+                  {subtasks.map((st) => (
+                    <div key={st.id} className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={st.title}
+                        onChange={(e) =>
+                          setSubtasks((prev) =>
+                            prev.map((x) => (x.id === st.id ? { ...x, title: e.target.value } : x))
+                          )
+                        }
+                        className="flex-1 px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setSubtasks((prev) => prev.filter((x) => x.id !== st.id))}
+                        aria-label={`Remove subtask ${st.title}`}
+                        className="p-1 text-slate-400 hover:text-red-600 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={newSubtaskTitle}
+                  onChange={(e) => setNewSubtaskTitle(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      const val = newSubtaskTitle.trim();
+                      if (!val) return;
+                      setSubtasks((prev) => [
+                        ...prev,
+                        { id: `sub_${Date.now().toString(36)}_${prev.length}`, title: val },
+                      ]);
+                      setNewSubtaskTitle('');
+                    }
+                  }}
+                  placeholder="Add mini step and press +..."
+                  className="flex-1 px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const val = newSubtaskTitle.trim();
+                    if (!val) return;
+                    setSubtasks((prev) => [
+                      ...prev,
+                      { id: `sub_${Date.now().toString(36)}_${prev.length}`, title: val },
+                    ]);
+                    setNewSubtaskTitle('');
+                  }}
+                  className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+                  aria-label="Add subtask"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer pt-1">
+              <input
+                type="checkbox"
+                checked={isInbox}
+                onChange={(e) => setIsInbox(e.target.checked)}
+                className="accent-[#2563EB] w-3.5 h-3.5"
+              />
+              <span>Keep in Inbox (unscheduled)</span>
+            </label>
           </div>
 
           {/* Notes */}
