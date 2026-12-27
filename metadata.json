@@ -1,0 +1,6 @@
+{
+  "name": "Cadence",
+  "description": "A calm, cloud-synced To-Do List and daily planning workspace powered by Firebase Authentication and Cloud Firestore.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

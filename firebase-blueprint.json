@@ -1,0 +1,149 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Owner account profile and global preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "photoURL": { "type": "string", "maxLength": 512 },
+        "preferences": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "preferences", "createdAt", "updatedAt"]
+    },
+    "TaskList": {
+      "title": "TaskList",
+      "description": "Personal task list with independent visual/display settings.",
+      "type": "object",
+      "properties": {
+        "listId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 240 },
+        "icon": { "type": "string", "maxLength": 32 },
+        "sortOrder": { "type": "number" },
+        "isArchived": { "type": "boolean" },
+        "displaySettings": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["listId", "userId", "name", "description", "icon", "sortOrder", "isArchived", "displaySettings", "createdAt", "updatedAt"]
+    },
+    "TaskTemplate": {
+      "title": "TaskTemplate",
+      "description": "Recurring or one-time task template with independent Sunday and weekday rules.",
+      "type": "object",
+      "properties": {
+        "taskId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High"] },
+        "category": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "color": { "type": "string", "maxLength": 20 },
+        "checkboxStyleOverride": { "type": "string", "enum": ["inherit", "square", "circle", "minimal", "toggle"] },
+        "recurrenceType": { "type": "string", "enum": ["once", "daily", "weekdays", "weekly", "custom"] },
+        "selectedWeekdays": { "type": "array" },
+        "sundayRule": { "type": "string", "enum": ["holiday", "include", "sunday_only", "manual"] },
+        "repeatInterval": { "type": "number" },
+        "startDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "endDate": { "type": "string", "maxLength": 10, "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}$" },
+        "reminderTime": { "type": "string", "maxLength": 5, "pattern": "^$|^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "notificationEnabled": { "type": "boolean" },
+        "reminderLeadMinutes": { "type": "number" },
+        "sortOrder": { "type": "number" },
+        "isArchived": { "type": "boolean" },
+        "isDeleted": { "type": "boolean" },
+        "deletedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "taskId", "listId", "userId", "title", "description", "notes", "priority",
+        "category", "color", "checkboxStyleOverride", "recurrenceType", "selectedWeekdays",
+        "sundayRule", "repeatInterval", "startDate", "endDate", "reminderTime",
+        "notificationEnabled", "reminderLeadMinutes", "sortOrder", "isArchived",
+        "isDeleted", "deletedAt", "createdAt", "updatedAt"
+      ]
+    },
+    "TaskOccurrence": {
+      "title": "TaskOccurrence",
+      "description": "Date-wise completion record keyed deterministically as {taskId}_{YYYY-MM-DD}.",
+      "type": "object",
+      "properties": {
+        "occurrenceId": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "taskId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "scheduledDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "status": { "type": "string", "enum": ["pending", "completed", "skipped"] },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "completionNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["occurrenceId", "taskId", "listId", "userId", "scheduledDate", "status", "completedAt", "completionNote", "createdAt", "updatedAt"]
+    },
+    "NotificationEntry": {
+      "title": "NotificationEntry",
+      "description": "Saved reminder and notification log entry.",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "taskId": { "type": "string", "maxLength": 128 },
+        "listId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "body": { "type": "string", "maxLength": 500 },
+        "type": { "type": "string", "enum": ["morning", "task", "evening", "snooze", "system"] },
+        "scheduledDate": { "type": "string", "maxLength": 10 },
+        "isRead": { "type": "boolean" },
+        "snoozedUntil": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "userId", "title", "body", "type", "scheduledDate", "isRead", "createdAt"]
+    },
+    "UserSettingDoc": {
+      "title": "UserSettingDoc",
+      "description": "Owner settings documents including cached daily AI greeting and notification config.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Private owner profile strictly locked to the designated owner account."
+    },
+    "/users/{userId}/lists/{listId}": {
+      "schema": { "$ref": "TaskList" },
+      "description": "Personal task lists with independent presentation settings."
+    },
+    "/users/{userId}/lists/{listId}/tasks/{taskId}": {
+      "schema": { "$ref": "TaskTemplate" },
+      "description": "Task templates with independent recurrence and Sunday rules."
+    },
+    "/users/{userId}/lists/{listId}/occurrences/{occurrenceId}": {
+      "schema": { "$ref": "TaskOccurrence" },
+      "description": "Per-date task completion history records."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "NotificationEntry" },
+      "description": "Owner reminder and notification history."
+    },
+    "/users/{userId}/settings/{settingsId}": {
+      "schema": { "$ref": "UserSettingDoc" },
+      "description": "Daily AI greeting cache and reminder preferences."
+    }
+  }
+}

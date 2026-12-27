@@ -1,0 +1,314 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // === Helpers ===
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Strict owner-only personal access lock
+    function isDesignatedOwner() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'www.mahesh8448@gmail.com';
+    }
+
+    function isOwner(userId) {
+      return isDesignatedOwner() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 160
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidOptionalDateStr(d) {
+      return d is string && d.size() <= 10 && d.matches('^$|^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidOptionalTimeStr(t) {
+      return t is string && t.size() <= 5 && t.matches('^$|^([01]\\d|2[0-3]):[0-5]\\d$');
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data is map
+        && data.keys().hasAll(['uid', 'name', 'email', 'preferences', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 512))
+        && data.preferences is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidListDisplaySettings(ds) {
+      return ds is map
+        && ds.showSerialNumber is bool
+        && ds.checkboxStyle in ['square', 'circle', 'minimal', 'toggle']
+        && ds.showPriority is bool
+        && ds.showTime is bool
+        && ds.rowSpacing in ['compact', 'comfortable', 'spacious']
+        && ds.fontSize in ['sm', 'base', 'lg']
+        && ds.tableDensity in ['dense', 'normal', 'relaxed']
+        && ds.tableLayout in ['grid', 'clean', 'striped']
+        && ds.showCompletionPercent is bool
+        && ds.graphStyle in ['donut', 'bar', 'ring']
+        && ds.colorTheme in ['blue', 'slate', 'emerald', 'indigo', 'teal'];
+    }
+
+    function isValidTaskList(data, userId, listId) {
+      return data is map
+        && data.keys().hasAll([
+          'listId', 'userId', 'name', 'description', 'icon',
+          'sortOrder', 'isArchived', 'displaySettings', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'listId', 'userId', 'name', 'description', 'icon',
+          'sortOrder', 'isArchived', 'displaySettings', 'createdAt', 'updatedAt'
+        ])
+        && data.listId == listId
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.description is string && data.description.size() <= 240
+        && data.icon is string && data.icon.size() <= 32
+        && data.sortOrder is number
+        && data.isArchived is bool
+        && isValidListDisplaySettings(data.displaySettings)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWeekdaysArray(arr) {
+      return arr is list && arr.size() <= 7
+        && (arr.size() == 0 || (arr[0] is number && arr[0] >= 0 && arr[0] <= 6));
+    }
+
+    function isValidTaskTemplate(data, userId, listId, taskId) {
+      return data is map
+        && data.keys().hasAll([
+          'taskId', 'listId', 'userId', 'title', 'description', 'notes', 'priority',
+          'category', 'color', 'checkboxStyleOverride', 'recurrenceType', 'selectedWeekdays',
+          'sundayRule', 'repeatInterval', 'startDate', 'endDate', 'reminderTime',
+          'notificationEnabled', 'reminderLeadMinutes', 'sortOrder', 'isArchived',
+          'isDeleted', 'deletedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'taskId', 'listId', 'userId', 'title', 'description', 'notes', 'priority',
+          'category', 'color', 'checkboxStyleOverride', 'recurrenceType', 'selectedWeekdays',
+          'sundayRule', 'repeatInterval', 'startDate', 'endDate', 'reminderTime',
+          'notificationEnabled', 'reminderLeadMinutes', 'sortOrder', 'isArchived',
+          'isDeleted', 'deletedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.taskId == taskId
+        && data.listId == listId
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.description is string && data.description.size() <= 1500
+        && data.notes is string && data.notes.size() <= 2000
+        && data.priority in ['Low', 'Medium', 'High']
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 40
+        && data.color is string && data.color.size() <= 20
+        && data.checkboxStyleOverride in ['inherit', 'square', 'circle', 'minimal', 'toggle']
+        && data.recurrenceType in ['once', 'daily', 'weekdays', 'weekly', 'custom']
+        && isValidWeekdaysArray(data.selectedWeekdays)
+        && data.sundayRule in ['holiday', 'include', 'sunday_only', 'manual']
+        && data.repeatInterval is number && data.repeatInterval >= 1 && data.repeatInterval <= 365
+        && isValidDateStr(data.startDate)
+        && isValidOptionalDateStr(data.endDate)
+        && isValidOptionalTimeStr(data.reminderTime)
+        && data.notificationEnabled is bool
+        && data.reminderLeadMinutes is number && data.reminderLeadMinutes >= 0 && data.reminderLeadMinutes <= 1440
+        && data.sortOrder is number
+        && data.isArchived is bool
+        && data.isDeleted is bool
+        && ((data.isDeleted == false && data.deletedAt == null) || (data.isDeleted == true && data.deletedAt is timestamp))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOccurrence(data, userId, listId, occurrenceId) {
+      return data is map
+        && data.keys().hasAll([
+          'occurrenceId', 'taskId', 'listId', 'userId', 'scheduledDate',
+          'status', 'completedAt', 'completionNote', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'occurrenceId', 'taskId', 'listId', 'userId', 'scheduledDate',
+          'status', 'completedAt', 'completionNote', 'createdAt', 'updatedAt'
+        ])
+        && data.occurrenceId == occurrenceId
+        && data.listId == listId
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.taskId is string && data.taskId.size() >= 1 && data.taskId.size() <= 128
+        && isValidDateStr(data.scheduledDate)
+        && data.status in ['pending', 'completed', 'skipped']
+        && ((data.status == 'completed' && data.completedAt is timestamp) || (data.status != 'completed' && data.completedAt == null))
+        && data.completionNote is string && data.completionNote.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNotification(data, userId, notificationId) {
+      return data is map
+        && data.keys().hasAll(['notificationId', 'userId', 'title', 'body', 'type', 'scheduledDate', 'isRead', 'createdAt'])
+        && data.keys().hasOnly(['notificationId', 'userId', 'taskId', 'listId', 'title', 'body', 'type', 'scheduledDate', 'isRead', 'snoozedUntil', 'createdAt'])
+        && data.notificationId == notificationId
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.body is string && data.body.size() <= 500
+        && data.type in ['morning', 'task', 'evening', 'snooze', 'system']
+        && isValidOptionalDateStr(data.scheduledDate)
+        && data.isRead is bool
+        && data.createdAt is timestamp;
+    }
+
+    // === Owner Profile ===
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+
+      // === Personal Task Lists ===
+      match /lists/{listId} {
+        allow get: if isOwner(userId) && isValidId(listId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(listId)
+          && isValidTaskList(incoming(), userId, listId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(listId)
+          && isValidTaskList(incoming(), userId, listId)
+          && incoming().listId == existing().listId
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time;
+        allow delete: if isOwner(userId) && isValidId(listId);
+
+        // === Task Templates (Independent Recurrence & Sunday Rules) ===
+        match /tasks/{taskId} {
+          allow get: if isOwner(userId) && isValidId(listId) && isValidId(taskId);
+          allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+          allow create: if isOwner(userId)
+            && isValidId(listId)
+            && isValidId(taskId)
+            && isValidTaskTemplate(incoming(), userId, listId, taskId)
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time;
+          allow update: if isOwner(userId)
+            && isValidId(listId)
+            && isValidId(taskId)
+            && isValidTaskTemplate(incoming(), userId, listId, taskId)
+            && incoming().taskId == existing().taskId
+            && incoming().userId == existing().userId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time;
+          allow delete: if isOwner(userId)
+            && isValidId(listId)
+            && isValidId(taskId)
+            && existing().isDeleted == true;
+        }
+
+        // === Date-Wise Occurrences (Deterministic IDs) ===
+        match /occurrences/{occurrenceId} {
+          allow get: if isOwner(userId) && isValidId(listId) && isValidId(occurrenceId);
+          allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+          allow create: if isOwner(userId)
+            && isValidId(listId)
+            && isValidId(occurrenceId)
+            && isValidOccurrence(incoming(), userId, listId, occurrenceId)
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time;
+          allow update: if isOwner(userId)
+            && isValidId(listId)
+            && isValidId(occurrenceId)
+            && isValidOccurrence(incoming(), userId, listId, occurrenceId)
+            && incoming().occurrenceId == existing().occurrenceId
+            && incoming().taskId == existing().taskId
+            && incoming().listId == existing().listId
+            && incoming().userId == existing().userId
+            && incoming().scheduledDate == existing().scheduledDate
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time;
+          allow delete: if isOwner(userId) && isValidId(listId) && isValidId(occurrenceId);
+        }
+      }
+
+      // === Notification Inbox ===
+      match /notifications/{notificationId} {
+        allow get: if isOwner(userId) && isValidId(notificationId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(notificationId)
+          && isValidNotification(incoming(), userId, notificationId)
+          && incoming().createdAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidId(notificationId)
+          && isValidNotification(incoming(), userId, notificationId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(notificationId);
+      }
+
+      // === Settings & Cached Daily AI Greeting ===
+      match /settings/{settingsId} {
+        allow get: if isOwner(userId) && isValidId(settingsId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create, update: if isOwner(userId)
+          && isValidId(settingsId)
+          && incoming() is map
+          && incoming().userId == userId
+          && incoming().userId == request.auth.uid
+          && incoming().updatedAt == request.time;
+        allow delete: if isOwner(userId) && isValidId(settingsId);
+      }
+
+      // === Preserve legacy flat tasks path so older records are never orphaned ===
+      match /tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create, update, delete: if isOwner(userId) && isValidId(taskId);
+      }
+    }
+  }
+}
